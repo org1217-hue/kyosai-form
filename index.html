@@ -1,219 +1,133 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>食と農 全国ネットワーク 第22回総会＆視察交流会 参加申込フォーム</title>
-<style>
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    background-color: #f4f6f8;
-    color: #333;
-    padding: 20px;
-    margin: 0;
-  }
-  .form-container {
-    max-width: 600px;
-    margin: 0 auto;
-    background: #fff;
-    padding: 30px;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  }
-  h1 {
-    font-size: 1.3rem;
-    color: #1b4332;
-    border-bottom: 2px solid #2d6a4f;
-    padding-bottom: 8px;
-    margin-bottom: 20px;
-    text-align: center;
-  }
-  .form-group {
-    margin-bottom: 20px;
-  }
-  label {
-    display: block;
-    font-weight: bold;
-    margin-bottom: 6px;
-    font-size: 0.95rem;
-  }
-  .required::after {
-    content: " *";
-    color: #d90429;
-  }
-  input[type="text"], input[type="tel"], input[type="email"], textarea {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    box-sizing: border-box;
-    font-size: 1rem;
-  }
-  .radio-group label {
-    font-weight: normal;
-    display: block;
-    margin-bottom: 10px;
-    cursor: pointer;
-    line-height: 1.4;
-  }
-  button {
-    width: 100%;
-    background-color: #2d6a4f;
-    color: white;
-    padding: 14px;
-    border: none;
-    border-radius: 4px;
-    font-size: 1.1rem;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background-color 0.2s;
-  }
-  button:hover {
-    background-color: #1b4332;
-  }
-  #statusMessage {
-    margin-top: 15px;
-    padding: 10px;
-    border-radius: 4px;
-    text-align: center;
-    display: none;
-  }
-  .success { background-color: #d4edda; color: #155724; }
-  .error { background-color: #f8d7da; color: #721c24; }
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>慶弔共済 請求フォーム｜徳島県農協職員労働組合</title>
+<link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
+<header class="top"><div class="in">
+  <small>徳島県農業協同組合職員労働組合</small>
+  <h1>慶弔共済 請求フォーム</h1>
+</div></header>
 
-<div class="form-container">
-  <h1>食と農 全国ネットワーク 第22回総会＆視察交流会<br>参加申込フォーム</h1>
+<main>
+  <div id="mode-msg"></div>
+  <div id="err"></div>
+  <div id="form-host"></div>
+  <p class="notice">ご入力いただいた内容は、慶弔共済の審査・給付の事務にのみ使用します。給付決定後、原則30日以内に指定口座へ振り込みます（第17条）。<br>
+  請求期限：死亡・結婚・出生・就学・住宅取得は事由発生日から6ヶ月以内、住宅災害は3ヶ月以内、入院は復職日から3ヶ月以内です。</p>
+  <p class="notice" id="contact"></p>
 
-  <form id="applicationForm">
-    <div class="form-group">
-      <label class="required" for="pref">都道府県名</label>
-      <input type="text" id="pref" name="pref" placeholder="例：兵庫県" required>
-    </div>
+  <section class="card done" id="done" hidden>
+    <h2 style="border:none;padding:0">送信しました</h2>
+    <p>受付番号</p>
+    <p class="no" id="done-no"></p>
+    <p class="notice">お問い合わせの際は受付番号をお伝えください。<br>この画面を閉じる前に、必要なら控えを印刷・保存してください。</p>
+    <p><button class="btn" id="done-print">控えを印刷</button> <button class="btn primary" id="done-new">続けて別の請求をする</button></p>
+  </section>
+</main>
 
-    <div class="form-group">
-      <label class="required" for="name">お名前</label>
-      <input type="text" id="name" name="name" placeholder="例：山田 太郎" required>
-    </div>
+<div class="bar" id="bar"><div class="in">
+  <div class="sum">請求額 <b id="sum">0円</b></div>
+  <button class="btn" id="btn-clear" type="button">クリア</button>
+  <button class="btn primary" id="btn-confirm" type="button">入力内容を確認</button>
+</div></div>
 
-    <div class="form-group">
-      <label class="required" for="kana">お名前（フリガナ）</label>
-      <input type="text" id="kana" name="kana" placeholder="例：ヤマダ タロウ" required>
-    </div>
+<dialog id="dlg">
+  <div class="dlg-body">
+    <div id="dlg-warn"></div>
+    <div id="dlg-sheet"></div>
+  </div>
+  <div class="dlg-foot">
+    <button class="btn" id="dlg-back" type="button">修正する</button>
+    <button class="btn" id="dlg-print" type="button">印刷・PDF保存</button>
+    <button class="btn primary" id="dlg-send" type="button">この内容で送信</button>
+  </div>
+</dialog>
 
-    <div class="form-group">
-      <label class="required">性別</label>
-      <div class="radio-group">
-        <label><input type="radio" name="gender" value="男性" required> 男性</label>
-        <label><input type="radio" name="gender" value="女性"> 女性</label>
-        <label><input type="radio" name="gender" value="その他・回答しない"> その他・回答しない</label>
-      </div>
-    </div>
-
-    <div class="form-group">
-      <label class="required" for="tel">電話番号</label>
-      <input type="tel" id="tel" name="tel" placeholder="例：090-0000-0000" required>
-    </div>
-
-    <div class="form-group">
-      <label for="email">メールアドレス</label>
-      <input type="email" id="email" name="email" placeholder="例：example@email.com">
-    </div>
-
-    <!-- 矛盾のないシンプルな参加区分選択 -->
-    <div class="form-group">
-      <label class="required">参加日程・区分</label>
-      <div class="radio-group">
-        <label>
-          <input type="radio" name="participation" value="全日程参加（12/6〜7 1泊2食：10,000円）" required>
-          <strong>【全日程参加】</strong> 12/6〜12/7（1泊2食：10,000円）
-        </label>
-        <label>
-          <input type="radio" name="participation" value="12/6 記念講演・意見交換のみ出席（宿泊なし）">
-          <strong>【12/6のみ】</strong> 記念講演・意見交換のみ（無料）
-        </label>
-        <label>
-          <input type="radio" name="participation" value="12/6 懇親交流会のみ出席（5,000円・宿泊なし）">
-          <strong>【12/6のみ】</strong> 懇親交流会のみ（5,000円）
-        </label>
-        <label>
-          <input type="radio" name="participation" value="12/7 総会・報告交流のみ出席（1,000円・宿泊なし）">
-          <strong>【12/7のみ】</strong> 第22回総会・各県報告交流のみ（1,000円）
-        </label>
-      </div>
-    </div>
-
-    <div class="form-group">
-      <label class="required">JR姫路駅からの送迎希望（12/6 正午集合）</label>
-      <div class="radio-group">
-        <label><input type="radio" name="shuttle" value="希望する（正午までにJR姫路駅南口集合）" required> 希望する（12/6 正午までにJR姫路駅南口集合）</label>
-        <label><input type="radio" name="shuttle" value="不要（直接現地へお越しになる方・12/7のみ参加の方）"> 不要（自家用車・直接現地・12/7のみ参加など）</label>
-      </div>
-    </div>
-
-    <div class="form-group">
-      <label for="memo">備考・連絡事項</label>
-      <textarea id="memo" name="memo" rows="3" placeholder="アレルギー等やその他連絡事項がございましたらご記入ください"></textarea>
-    </div>
-
-    <button type="submit" id="submitBtn">送信する</button>
-  </form>
-
-  <div id="statusMessage"></div>
-</div>
-
+<script src="assets/config.js"></script>
+<script src="assets/kyosai.js"></script>
 <script>
-  // ★ここにご自身のGASウェブアプリURLを貼り付けてください★
-  const GAS_URL = "https://script.google.com/macros/s/AKfycbyZjQV-hKSxG9RVt-HEAbxGigAudVf8dedrQsEX95rlauY71dI-kClOwJoLRuFcStESVA/exec";
+(function () {
+  'use strict';
+  const K = window.Kyosai, U = K.util, CFG = window.KYOSAI_CONFIG || {};
+  const GAS = (CFG.GAS_URL || '').trim();
+  const host = U.$('#form-host');
+  host.innerHTML = K.formHTML({ admin: false });
+  const form = U.$('#kform');
+  K.bindForm(form);
+  U.$('#contact').textContent = CFG.CONTACT ? '問い合わせ先：' + CFG.CONTACT : '';
 
-  document.getElementById("applicationForm").addEventListener("submit", function(e) {
-    e.preventDefault();
-    
-    const submitBtn = document.getElementById("submitBtn");
-    const statusMsg = document.getElementById("statusMessage");
-    
-    submitBtn.disabled = true;
-    submitBtn.textContent = "送信中...";
-    statusMsg.style.display = "none";
+  if (!GAS) {
+    U.$('#mode-msg').innerHTML = '<div class="msg warn">現在このフォームはオンライン送信の設定がされていません。入力後「印刷・PDF保存」で請求書を作成し、組合事務局へ提出してください。</div>';
+    U.$('#dlg-send').hidden = true;
+  }
 
-    const formData = new FormData(this);
-    const data = {
-      pref: formData.get("pref"),
-      name: formData.get("name"),
-      kana: formData.get("kana"),
-      gender: formData.get("gender"),
-      tel: formData.get("tel"),
-      email: formData.get("email") || "",
-      participation: formData.get("participation"),
-      shuttle: formData.get("shuttle"),
-      memo: formData.get("memo") || ""
-    };
+  const updateSum = () => {
+    const r = K.collect(form);
+    U.$('#sum').textContent = U.yen(K.totalAmount(r));
+  };
+  form.addEventListener('change', updateSum);
+  form.addEventListener('input', updateSum);
+  updateSum();
 
-    fetch(GAS_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data)
-    })
-    .then(() => {
-      statusMsg.className = "success";
-      statusMsg.textContent = "お申し込みを受け付けました。ありがとうございました。";
-      statusMsg.style.display = "block";
-      document.getElementById("applicationForm").reset();
-    })
-    .catch(error => {
-      statusMsg.className = "error";
-      statusMsg.textContent = "送信に失敗しました。時間をおいて再度お試しください。";
-      statusMsg.style.display = "block";
-    })
-    .finally(() => {
-      submitBtn.disabled = false;
-      submitBtn.textContent = "送信する";
-    });
+  let current = null;
+
+  U.$('#btn-confirm').addEventListener('click', () => {
+    const r = K.collect(form);
+    r.attachments = Array.from(form.files.files || []).map((f) => ({ name: f.name }));
+    r.submittedAt = new Date().toISOString();
+    const v = K.validate(form, r);
+    const err = U.$('#err');
+    if (v.errors.length) {
+      err.innerHTML = '<div class="msg ng"><b>入力内容を確認してください</b><ul>' + v.errors.map((e) => '<li>' + U.esc(e) + '</li>').join('') + '</ul></div>';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    err.innerHTML = '';
+    current = r;
+    U.$('#dlg-warn').innerHTML = v.warnings.length
+      ? '<div class="msg warn"><b>次の点をご確認ください</b>（このまま送信もできます。事務局で審査します）<ul>' + v.warnings.map((e) => '<li>' + U.esc(e) + '</li>').join('') + '</ul></div>'
+      : '';
+    U.$('#dlg-sheet').innerHTML = K.sheetHTML(r);
+    U.$('#dlg').showModal();
   });
-</script>
 
+  U.$('#dlg-back').addEventListener('click', () => U.$('#dlg').close());
+  U.$('#dlg-print').addEventListener('click', () => window.print());
+
+  U.$('#dlg-send').addEventListener('click', async () => {
+    const btn = U.$('#dlg-send');
+    btn.disabled = true; btn.textContent = '送信中…';
+    try {
+      const r = Object.assign({}, current);
+      r.attachments = await K.readFiles(form);
+      r.receiptNo = K.newReceiptNo('KC');
+      r.source = 'web';
+      const ledger = K.ledgerRows(r);
+      const res = await K.gasPost(GAS, { action: 'submit', record: r, ledger: ledger });
+      current.receiptNo = res.receiptNo || r.receiptNo;
+      current.attachments = res.attachments || current.attachments;
+      U.$('#dlg').close();
+      U.$('#done-no').textContent = current.receiptNo;
+      U.$('#dlg-sheet').innerHTML = K.sheetHTML(current);
+      form.hidden = true; U.$('#bar').hidden = true; U.$('#err').innerHTML = '';
+      U.$('#done').hidden = false;
+      window.scrollTo({ top: 0 });
+    } catch (e) {
+      U.$('#dlg-warn').innerHTML = '<div class="msg ng"><b>送信できませんでした。</b>' + U.esc(e.message) + '<br>時間をおいて再度お試しいただくか、「印刷・PDF保存」で請求書を作成して事務局へ提出してください。</div>';
+    } finally {
+      btn.disabled = false; btn.textContent = 'この内容で送信';
+    }
+  });
+
+  U.$('#done-print').addEventListener('click', () => { U.$('#dlg').showModal(); U.$('#dlg-warn').innerHTML = ''; U.$('#dlg-send').hidden = true; setTimeout(() => window.print(), 100); });
+  U.$('#done-new').addEventListener('click', () => location.reload());
+  U.$('#btn-clear').addEventListener('click', () => { if (confirm('入力内容をすべて消去しますか？')) location.reload(); });
+})();
+</script>
 </body>
 </html>

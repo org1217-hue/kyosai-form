@@ -1,0 +1,125 @@
+:root{
+  --ink:#1f2a24; --sub:#5b665f; --line:#d5ddd7; --bg:#f4f6f2; --card:#fff;
+  --main:#2f6b3f; --main-2:#e6f0e8; --accent:#b4542d; --warn:#9a6300; --warn-bg:#fff6e0; --ng:#b3261e; --ng-bg:#fdecea;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif}
+header.top{background:var(--main);color:#fff;padding:18px 16px 16px}
+header.top .in{max-width:860px;margin:auto}
+header.top small{display:block;opacity:.85;font-size:13px;letter-spacing:.05em}
+header.top h1{margin:2px 0 0;font-size:22px;letter-spacing:.04em}
+main{max-width:860px;margin:auto;padding:16px 12px 120px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:0 0 14px}
+.card h2{font-size:17px;margin:0 0 12px;padding-left:10px;border-left:4px solid var(--main)}
+.card h2 em,.f em{font-style:normal;font-size:11px;color:#fff;background:var(--accent);border-radius:3px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+.card h3{font-size:14px;color:var(--sub);margin:16px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px 14px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f.wide{grid-column:1/-1}
+.f>span{font-size:13px;color:var(--sub);font-weight:600}
+input[type=text],input[type=tel],input[type=date],input[type=password],input[type=url],select,textarea{
+  font:inherit;width:100%;padding:10px 11px;border:1px solid #b9c4bc;border-radius:7px;background:#fff;color:inherit;min-height:44px}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{outline:3px solid #9cc7a7;outline-offset:0;border-color:var(--main)}
+.calc{display:block;padding:10px 0;font-weight:700}
+.f.invalid input,.f.invalid select,.f.invalid .chips{border-color:var(--ng);background:var(--ng-bg)}
+.f.invalid>span{color:var(--ng)}
+.hint{font-size:13px;color:var(--sub);margin:10px 0 0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;border:1px solid transparent;border-radius:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0}
+.chip b{display:inline-block;font-weight:500;padding:8px 14px;border:1px solid #b9c4bc;border-radius:999px;background:#fff;cursor:pointer;font-size:15px}
+.chip input:checked+b{background:var(--main);color:#fff;border-color:var(--main)}
+.chip input:focus-visible+b{outline:3px solid #9cc7a7}
+.check{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:15px}
+.check input{width:20px;height:20px;accent-color:var(--main)}
+.types{display:flex;flex-direction:column;gap:8px}
+.type{border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.type-head{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;background:#fafbf9}
+.type-head input{width:22px;height:22px;accent-color:var(--main);flex:none}
+.type-head b{font-size:16px}
+.type-head small{margin-left:auto;color:var(--sub);font-size:13px;white-space:nowrap}
+.type.on{border-color:var(--main);box-shadow:0 0 0 1px var(--main)}
+.type.on .type-head{background:var(--main-2)}
+.type-body{display:none;padding:12px 14px 16px;border-top:1px solid var(--line)}
+.type.on .type-body{display:block}
+.type-body .f.wide>.chips{margin-top:2px}
+.type-body>.f,.dmg{margin-top:10px}
+.school-rows .grid{margin-top:10px}
+.file-list{margin:8px 0 0;padding-left:20px;font-size:14px}
+.ng{color:var(--ng)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:5}
+.bar .in{max-width:860px;margin:auto;display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.bar .sum{margin-right:auto;font-size:14px;color:var(--sub)}
+.bar .sum b{font-size:18px;color:var(--ink)}
+.btn{font:inherit;font-weight:700;border:1px solid var(--main);background:#fff;color:var(--main);border-radius:8px;padding:10px 18px;min-height:46px;cursor:pointer}
+.btn.primary{background:var(--main);color:#fff}
+.btn.small{min-height:34px;padding:4px 10px;font-size:13px;font-weight:600}
+.btn.danger{border-color:var(--ng);color:var(--ng)}
+.btn:disabled{opacity:.5;cursor:wait}
+.msg{border-radius:8px;padding:12px 14px;margin:0 0 14px;font-size:14px}
+.msg.ng{background:var(--ng-bg);color:var(--ng);border:1px solid #f1b8b3}
+.msg.warn{background:var(--warn-bg);color:var(--warn);border:1px solid #f0d28c}
+.msg.ok{background:var(--main-2);color:var(--main);border:1px solid #b8d6bf}
+.msg ul{margin:6px 0 0;padding-left:20px}
+.notice{font-size:13px;color:var(--sub)}
+.done{text-align:center;padding:28px 16px}
+.done .no{font-size:22px;font-weight:800;letter-spacing:.06em;color:var(--main);margin:8px 0}
+/* 請求書（確認・印刷） */
+.sheet{background:#fff;color:#000;font-size:14px;line-height:1.7}
+.sheet h1{text-align:center;font-size:22px;letter-spacing:.4em;margin:0 0 6px}
+.sheet .to{margin:0 0 4px}
+.sheet .rno{margin:0;font-size:12px;text-align:right}
+.sheet h4{margin:12px 0 4px;font-size:14px}
+.sheet table.st{width:100%;border-collapse:collapse}
+.sheet .st th,.sheet .st td{border:1px solid #555;padding:5px 8px;vertical-align:top;text-align:left}
+.sheet .st th{background:#f1f1f1;width:9em;font-weight:600;white-space:nowrap}
+.sheet .st .c{width:3em;text-align:center}
+.sheet .ev td:last-child{width:68%}
+.sheet .st tr.nosel td,.sheet .st tr.nosel th{color:#888}
+.sheet u{text-decoration:none;border-bottom:1px solid #777;padding:0 3px}
+.sheet .total{font-weight:700;font-size:15px;text-align:right;margin:10px 0 0}
+.sheet .note{font-size:12px}
+dialog{border:none;border-radius:12px;padding:0;max-width:min(900px,96vw);width:100%;max-height:92vh}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog[open]{display:flex;flex-direction:column}
+dialog .dlg-body{padding:18px;overflow:auto;flex:1 1 auto;min-height:0}
+dialog .dlg-foot{display:flex;gap:10px;justify-content:flex-end;padding:10px 18px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);flex-wrap:wrap;flex:none}
+/* 事務局ページ */
+.tabs{display:flex;gap:4px;margin:0 0 14px;flex-wrap:wrap}
+.tabs button{font:inherit;font-weight:700;border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 16px;cursor:pointer;color:var(--sub)}
+.tabs button[aria-selected=true]{background:var(--main);color:#fff;border-color:var(--main)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.toolbar .f{min-width:150px}
+table.list{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+table.list th,table.list td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+table.list th{font-size:12px;color:var(--sub);background:#fafbf9;position:sticky;top:0}
+table.list td:nth-child(3),table.list td:nth-child(4),table.list td:nth-child(5),table.list td:nth-child(8){white-space:nowrap}
+table.list td.num{text-align:right;white-space:nowrap}
+table.list .w{color:var(--warn);font-size:12px}
+.badge{display:inline-block;font-size:11px;border-radius:4px;padding:0 6px;border:1px solid currentColor;margin-right:4px;white-space:nowrap}
+.badge.web{color:#2457a6}.badge.admin{color:#7a4aa0}.badge.local{color:var(--accent)}
+.scroll{overflow:auto;max-height:65vh;border:1px solid var(--line);border-radius:8px}
+.kpi{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--sub);margin:0 0 10px}
+.kpi b{color:var(--ink);font-size:18px}
+@media (max-width:560px){
+  header.top h1{font-size:19px}
+  .grid{grid-template-columns:1fr}
+  .bar .sum{width:100%}
+  .bar .btn{flex:1}
+  dialog .dlg-foot .btn{flex:1 1 40%;padding:10px 8px}
+  dialog .dlg-foot .btn.primary{order:-1;flex-basis:100%}
+}
+@media print{
+  body{background:#fff}
+  header.top,.bar,.no-print,.tabs,dialog .dlg-foot{display:none!important}
+  main{padding:0;max-width:none}
+  body:has(dialog[open]) main{display:none!important}
+  dialog .msg{display:none}
+  dialog{position:static;max-height:none;box-shadow:none;display:block!important}
+  dialog .dlg-body{max-height:none;overflow:visible;padding:0}
+  .sheet{font-size:12px}
+  @page{size:A4;margin:12mm}
+}

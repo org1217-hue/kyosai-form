@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>慶弔共済 事務局ページ｜徳島県農協職員労働組合</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>main{max-width:1180px}header.top .in{max-width:1180px}.bar .in{max-width:1180px}</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <small>徳島県農業協同組合職員労働組合　事務局用</small>
+  <h1>慶弔共済 請求管理・Excel出力</h1>
+</div></header>
+
+<main>
+  <details class="card no-print" id="settings">
+    <summary><b>接続設定</b>（スプレッドシート連携）<span id="conn-state" class="notice"></span></summary>
+    <div class="grid" style="margin-top:12px">
+      <label class="f wide"><span>Apps Script ウェブアプリURL</span><input type="url" id="gas-url" placeholder="https://script.google.com/macros/s/……/exec"></label>
+      <label class="f"><span>管理キー</span><input type="password" id="gas-key" autocomplete="off"></label>
+      <label class="check" style="align-self:end"><input type="checkbox" id="remember"> この端末に保存する</label>
+    </div>
+    <p class="hint">管理キーは Apps Script の「スクリプト プロパティ」に設定した ADMIN_KEY です。共用パソコンでは保存しないでください。</p>
+  </details>
+
+  <div class="tabs no-print" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="list">受付一覧・Excel出力</button>
+    <button role="tab" aria-selected="false" data-tab="input">代行入力（紙の請求書）</button>
+  </div>
+
+  <!-- ===== 受付一覧 ===== -->
+  <section id="tab-list">
+    <div id="list-msg"></div>
+    <div class="card">
+      <div class="toolbar">
+        <button class="btn primary" id="btn-load" type="button">スプレッドシートから読込</button>
+        <label class="f"><span>対象月（受付日）</span><select id="f-month"></select></label>
+        <label class="f"><span>状態</span><select id="f-status"><option value="">すべて</option><option>未処理</option><option>支給決定</option><option>振込済</option><option>保留</option><option>不支給</option></select></label>
+        <label class="f"><span>検索</span><input type="text" id="f-q" placeholder="氏名・部署・受付番号"></label>
+      </div>
+      <div class="kpi" id="kpi"></div>
+      <div class="scroll">
+        <table class="list" id="tbl">
+          <thead><tr>
+            <th><input type="checkbox" id="chk-all" checked aria-label="すべて選択"></th>
+            <th>受付番号</th><th>受付日</th><th>部署名</th><th>組合員名</th><th>共済事由</th><th>金額</th><th>状態</th><th>審査チェック</th><th></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="toolbar" style="margin-top:12px">
+        <label class="f"><span>シート名</span><input type="text" id="sheet-name" placeholder="例：2026.12"></label>
+        <button class="btn primary" id="btn-excel" type="button">チェックした請求をExcel出力</button>
+        <label class="check"><input type="checkbox" id="exclude-ng" checked> 「不支給」「保留」は出力しない</label>
+      </div>
+      <p class="hint">出力するExcelは、1枚目が既存の月別シート（部署名〜備考の10列）と同じ並びです。既存の台帳ファイルに貼り付けるか、シートごと移動して使えます。2枚目「集計」は事由別の件数・金額、3枚目「請求明細」は請求書の全項目と審査チェック結果です。</p>
+    </div>
+    <div class="card no-print">
+      <h2>この端末だけに保存されている請求</h2>
+      <p class="hint">スプレッドシート未接続のときに代行入力した請求は、このブラウザ内に保存されます。端末の入れ替えやブラウザのデータ削除で消えるため、定期的にバックアップしてください。</p>
+      <div class="toolbar">
+        <button class="btn small" id="btn-backup" type="button">バックアップ（JSON）を保存</button>
+        <label class="btn small" style="display:inline-flex;align-items:center">バックアップを読込<input type="file" id="restore" accept="application/json" hidden></label>
+        <button class="btn small" id="btn-push" type="button">端末の請求をスプレッドシートへ送る</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 代行入力 ===== -->
+  <section id="tab-input" hidden>
+    <div id="in-err"></div>
+    <div id="form-host"></div>
+  </section>
+</main>
+
+<div class="bar" id="bar" hidden><div class="in">
+  <div class="sum">請求額 <b id="sum">0円</b></div>
+  <button class="btn" id="btn-reset" type="button">入力をクリア</button>
+  <button class="btn primary" id="btn-save" type="button">確認して登録</button>
+</div></div>
+
+<dialog id="dlg">
+  <div class="dlg-body"><div id="dlg-warn"></div><div id="dlg-sheet"></div></div>
+  <div class="dlg-foot">
+    <select id="dlg-status" class="no-print" style="width:auto" hidden><option>未処理</option><option>支給決定</option><option>振込済</option><option>保留</option><option>不支給</option></select>
+    <button class="btn danger" id="dlg-del" type="button" hidden>この端末から削除</button>
+    <button class="btn" id="dlg-close" type="button">閉じる</button>
+    <button class="btn" id="dlg-print" type="button">請求書を印刷</button>
+    <button class="btn primary" id="dlg-ok" type="button" hidden>登録する</button>
+  </div>
+</dialog>
+
+<script src="assets/config.js"></script>
+<script src="assets/vendor/exceljs.min.js"></script>
+<script src="assets/kyosai.js"></script>
+<script>
+(function () {
+  'use strict';
+  const K = window.Kyosai, U = K.util, CFG = window.KYOSAI_CONFIG || {};
+  const LS_LOCAL = 'kyosai_local_records', LS_CONN = 'kyosai_conn';
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+    del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+  };
+
+  /* ---------- 接続設定 ---------- */
+  const conn = store.get(LS_CONN, null);
+  U.$('#gas-url').value = (conn && conn.url) || CFG.GAS_URL || '';
+  U.$('#gas-key').value = (conn && conn.key) || '';
+  U.$('#remember').checked = !!conn;
+  const gasUrl = () => U.$('#gas-url').value.trim();
+  const gasKey = () => U.$('#gas-key').value;
+  const saveConn = () => {
+    if (U.$('#remember').checked) store.set(LS_CONN, { url: gasUrl(), key: gasKey() }); else store.del(LS_CONN);
+    U.$('#conn-state').textContent = gasUrl() ? '　— 設定済み' : '　— 未設定（この端末のみで管理）';
+  };
+  ['#gas-url', '#gas-key', '#remember'].forEach((s) => U.$(s).addEventListener('change', saveConn));
+  saveConn();
+  if (!gasUrl() || !gasKey()) U.$('#settings').open = true;
+
+  /* ---------- データ ---------- */
+  let cloud = [];                                   // スプレッドシートから読込んだ請求
+  let local = store.get(LS_LOCAL, []);              // この端末だけの請求
+  const saveLocal = () => { if (!store.set(LS_LOCAL, local)) alertMsg('ng', 'この端末への保存に失敗しました（ブラウザの設定を確認してください）。'); };
+  const all = () => cloud.map((r) => Object.assign({ _src: 'cloud' }, r)).concat(local.map((r) => Object.assign({ _src: 'local' }, r)));
+  const recvDate = (r) => U.receivedDay(r);
+  const monthOf = (r) => recvDate(r).slice(0, 7);
+
+  function alertMsg(kind, html) {
+    U.$('#list-msg').innerHTML = html ? '<div class="msg ' + kind + '">' + html + '</div>' : '';
+  }
+
+  /* ---------- 一覧 ---------- */
+  function refreshMonths() {
+    const sel = U.$('#f-month'); const cur = sel.value;
+    const months = Array.from(new Set(all().map(monthOf).filter(Boolean))).sort().reverse();
+    sel.innerHTML = '<option value="">すべて</option>' + months.map((m) => '<option value="' + m + '">' + m.replace('-', '年') + '月</option>').join('');
+    if (cur && months.includes(cur)) sel.value = cur; else if (months[0]) sel.value = months[0];
+    syncSheetName();
+  }
+  function syncSheetName() {
+    const m = U.$('#f-month').value;
+    U.$('#sheet-name').value = m ? (+m.slice(0, 4)) + '.' + (+m.slice(5, 7)) : '請求一覧';
+  }
+  function filtered() {
+    const m = U.$('#f-month').value, st = U.$('#f-status').value, q = U.$('#f-q').value.trim();
+    return all().filter((r) => (!m || monthOf(r) === m) && (!st || (r.status || '未処理') === st) &&
+      (!q || [r.name, r.dept, r.receiptNo].join(' ').includes(q)))
+      .sort((a, b) => String(recvDate(a) + a.receiptNo).localeCompare(String(recvDate(b) + b.receiptNo)));
+  }
+  let view = [];
+  function render() {
+    view = filtered();
+    const tb = U.$('#tbl tbody');
+    if (!view.length) {
+      tb.innerHTML = '<tr><td colspan="10" class="notice" style="text-align:center;padding:24px">該当する請求はありません。' + (gasUrl() && !cloud.length ? '「スプレッドシートから読込」を押してください。' : '') + '</td></tr>';
+    } else {
+      tb.innerHTML = view.map((r, i) => {
+        const w = K.checkRules(r);
+        const src = r._src === 'local' ? '<span class="badge local">端末</span>' : (r.source === 'admin' ? '<span class="badge admin">代行</span>' : '<span class="badge web">WEB</span>');
+        return '<tr><td><input type="checkbox" class="row-chk" data-i="' + i + '" checked></td>' +
+          '<td>' + src + U.esc(r.receiptNo) + '</td><td>' + U.esc(recvDate(r)) + '</td><td>' + U.esc(r.dept) + '</td><td>' + U.esc(r.name) + '</td>' +
+          '<td>' + U.esc((r.types || []).map((c) => K.TYPES[c].label).join('・')) + '</td>' +
+          '<td class="num">' + U.yen(K.totalAmount(r)) + '</td><td>' + U.esc(r.status || '未処理') + '</td>' +
+          '<td class="w">' + w.map(U.esc).join('<br>') + '</td>' +
+          '<td><button class="btn small" data-open="' + i + '" type="button">表示</button></td></tr>';
+      }).join('');
+    }
+    U.$('#chk-all').checked = true;
+    kpi();
+  }
+  function selected() { return U.$$('.row-chk').filter((c) => c.checked).map((c) => view[+c.dataset.i]); }
+  function kpi() {
+    const sel = selected();
+    const amt = sel.reduce((s, r) => s + K.totalAmount(r), 0);
+    const warn = sel.filter((r) => K.checkRules(r).length).length;
+    U.$('#kpi').innerHTML = '表示 <b>' + view.length + '</b>件　選択 <b>' + sel.length + '</b>件　選択分の請求額 <b>' + U.yen(amt) + '</b>' + (warn ? '　<span style="color:var(--warn)">要確認 <b style="color:var(--warn)">' + warn + '</b>件</span>' : '');
+  }
+  U.$('#tbl').addEventListener('change', (e) => {
+    if (e.target.id === 'chk-all') U.$$('.row-chk').forEach((c) => { c.checked = e.target.checked; });
+    kpi();
+  });
+  U.$('#tbl').addEventListener('click', (e) => { const b = e.target.closest('[data-open]'); if (b) openRecord(view[+b.dataset.open]); });
+  U.$('#f-month').addEventListener('change', () => { syncSheetName(); render(); });
+  U.$('#f-status').addEventListener('change', render);
+  U.$('#f-q').addEventListener('input', render);
+
+  /* ---------- スプレッドシート読込 ---------- */
+  U.$('#btn-load').addEventListener('click', async () => {
+    if (!gasUrl()) { U.$('#settings').open = true; alertMsg('warn', '接続設定に Apps Script のURLと管理キーを入力してください。'); return; }
+    const b = U.$('#btn-load'); b.disabled = true; b.textContent = '読込中…';
+    try {
+      const res = await K.gasPost(gasUrl(), { action: 'list', key: gasKey() });
+      cloud = res.records || [];
+      alertMsg('ok', 'スプレッドシートから ' + cloud.length + ' 件を読み込みました。');
+      refreshMonths(); render();
+    } catch (e) { alertMsg('ng', '読込に失敗しました：' + U.esc(e.message)); }
+    finally { b.disabled = false; b.textContent = 'スプレッドシートから読込'; }
+  });
+
+  /* ---------- Excel出力 ---------- */
+  U.$('#btn-excel').addEventListener('click', async () => {
+    let recs = selected();
+    if (U.$('#exclude-ng').checked) recs = recs.filter((r) => !['不支給', '保留'].includes(r.status));
+    if (!recs.length) { alertMsg('warn', '出力する請求がありません。'); return; }
+    const name = U.$('#sheet-name').value.trim() || '請求一覧';
+    try {
+      await K.exportExcel(recs, { sheetName: name, fileName: '慶弔共済_' + name + '.xlsx' });
+      alertMsg('ok', recs.length + ' 件をExcelに出力しました（' + U.esc('慶弔共済_' + name + '.xlsx') + '）。');
+    } catch (e) { alertMsg('ng', 'Excel出力に失敗しました：' + U.esc(e.message)); }
+  });
+
+  /* ---------- 詳細ダイアログ ---------- */
+  let openRec = null, mode = 'view';
+  function openRecord(r) {
+    openRec = r; mode = 'view';
+    const w = K.checkRules(r);
+    U.$('#dlg-warn').innerHTML = w.length ? '<div class="msg warn no-print"><b>審査チェック</b><ul>' + w.map((x) => '<li>' + U.esc(x) + '</li>').join('') + '</ul></div>' : '';
+    U.$('#dlg-sheet').innerHTML = K.sheetHTML(r);
+    U.$('#dlg-ok').hidden = true;
+    U.$('#dlg-del').hidden = r._src !== 'local';
+    const st = U.$('#dlg-status');
+    st.hidden = !(r._src === 'cloud' || r._src === 'local');
+    st.value = r.status || '未処理';
+    U.$('#dlg').showModal();
+  }
+  U.$('#dlg-status').addEventListener('change', async (e) => {
+    const v = e.target.value, r = openRec;
+    if (r._src === 'local') {
+      const t = local.find((x) => x.receiptNo === r.receiptNo); if (t) { t.status = v; saveLocal(); }
+    } else {
+      try {
+        await K.gasPost(gasUrl(), { action: 'status', key: gasKey(), receiptNo: r.receiptNo, status: v });
+        const t = cloud.find((x) => x.receiptNo === r.receiptNo); if (t) t.status = v;
+      } catch (err) { alert('状態の更新に失敗しました：' + err.message); e.target.value = r.status || '未処理'; return; }
+    }
+    r.status = v; render();
+  });
+  U.$('#dlg-del').addEventListener('click', () => {
+    if (!confirm('この請求を端末から削除しますか？（元に戻せません）')) return;
+    local = local.filter((x) => x.receiptNo !== openRec.receiptNo); saveLocal();
+    U.$('#dlg').close(); refreshMonths(); render();
+  });
+  U.$('#dlg-close').addEventListener('click', () => U.$('#dlg').close());
+  U.$('#dlg-print').addEventListener('click', () => window.print());
+
+  /* ---------- バックアップ ---------- */
+  U.$('#btn-backup').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(local, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = '慶弔共済_端末バックアップ_' + U.ymd(new Date()) + '.json'; a.click();
+  });
+  U.$('#restore').addEventListener('change', async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const arr = JSON.parse(await f.text());
+      if (!Array.isArray(arr)) throw new Error('形式が違います');
+      const have = new Set(local.map((x) => x.receiptNo));
+      const add = arr.filter((x) => x && x.receiptNo && !have.has(x.receiptNo));
+      local = local.concat(add); saveLocal(); refreshMonths(); render();
+      alertMsg('ok', add.length + ' 件を読み込みました。');
+    } catch (err) { alertMsg('ng', 'バックアップを読み込めませんでした：' + U.esc(err.message)); }
+    e.target.value = '';
+  });
+  U.$('#btn-push').addEventListener('click', async () => {
+    if (!gasUrl()) { alertMsg('warn', '接続設定が未入力です。'); return; }
+    if (!local.length) { alertMsg('warn', '端末に保存されている請求はありません。'); return; }
+    let ok = 0;
+    for (const r of local.slice()) {
+      try {
+        await K.gasPost(gasUrl(), { action: 'submit', key: gasKey(), record: r, ledger: K.ledgerRows(r) });
+        local = local.filter((x) => x.receiptNo !== r.receiptNo); ok++;
+      } catch (e) { alertMsg('ng', ok + ' 件送信後にエラー：' + U.esc(e.message)); saveLocal(); return; }
+    }
+    saveLocal(); alertMsg('ok', ok + ' 件をスプレッドシートへ送りました。「読込」で一覧を更新してください。'); refreshMonths(); render();
+  });
+
+  /* ---------- 代行入力 ---------- */
+  U.$('#form-host').innerHTML = K.formHTML({ admin: true });
+  const form = U.$('#kform');
+  K.bindForm(form);
+  form.receivedDate.value = U.ymd(new Date());
+  const sum = () => { U.$('#sum').textContent = U.yen(K.totalAmount(K.collect(form))); };
+  form.addEventListener('input', sum); form.addEventListener('change', sum);
+
+  let pending = null;
+  U.$('#btn-save').addEventListener('click', () => {
+    const r = K.collect(form);
+    r.attachments = Array.from(form.files.files || []).map((f) => ({ name: f.name }));
+    r.submittedAt = new Date().toISOString();
+    const v = K.validate(form, r);
+    if (v.errors.length) {
+      U.$('#in-err').innerHTML = '<div class="msg ng"><b>入力内容を確認してください</b><ul>' + v.errors.map((e) => '<li>' + U.esc(e) + '</li>').join('') + '</ul></div>';
+      window.scrollTo({ top: 0, behavior: 'smooth' }); return;
+    }
+    U.$('#in-err').innerHTML = '';
+    pending = r; mode = 'save';
+    U.$('#dlg-warn').innerHTML = v.warnings.length ? '<div class="msg warn no-print"><b>審査チェック</b><ul>' + v.warnings.map((x) => '<li>' + U.esc(x) + '</li>').join('') + '</ul></div>' : '';
+    U.$('#dlg-sheet').innerHTML = K.sheetHTML(r);
+    U.$('#dlg-ok').hidden = false; U.$('#dlg-del').hidden = true; U.$('#dlg-status').hidden = true;
+    U.$('#dlg-ok').textContent = gasUrl() ? 'スプレッドシートに登録' : 'この端末に登録';
+    U.$('#dlg').showModal();
+  });
+  U.$('#dlg-ok').addEventListener('click', async () => {
+    if (mode !== 'save' || !pending) return;
+    const b = U.$('#dlg-ok'); b.disabled = true;
+    const r = Object.assign({}, pending, { source: 'admin', receiptNo: K.newReceiptNo('KJ'), status: '未処理' });
+    try {
+      if (gasUrl()) {
+        r.attachments = await K.readFiles(form);
+        await K.gasPost(gasUrl(), { action: 'submit', key: gasKey(), record: r, ledger: K.ledgerRows(r) });
+        r.attachments = r.attachments.map((a) => ({ name: a.name }));
+        cloud.push(r);
+      } else {
+        local.push(r); saveLocal();
+      }
+      U.$('#dlg').close();
+      U.$('#in-err').innerHTML = '<div class="msg ok">登録しました（受付番号 ' + U.esc(r.receiptNo) + '）。続けて入力できます。</div>';
+      form.reset(); form.receivedDate.value = U.ymd(new Date()); form.dispatchEvent(new Event('input'));
+      U.$$('.invalid', form).forEach((x) => x.classList.remove('invalid'));
+      refreshMonths(); render(); window.scrollTo({ top: 0 });
+    } catch (e) {
+      U.$('#dlg-warn').innerHTML = '<div class="msg ng">登録に失敗しました：' + U.esc(e.message) + '</div>';
+    } finally { b.disabled = false; }
+  });
+  U.$('#btn-reset').addEventListener('click', () => { form.reset(); form.receivedDate.value = U.ymd(new Date()); form.dispatchEvent(new Event('input')); });
+
+  /* ---------- タブ ---------- */
+  U.$$('.tabs button').forEach((b) => b.addEventListener('click', () => {
+    U.$$('.tabs button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+    const t = b.dataset.tab;
+    U.$('#tab-list').hidden = t !== 'list'; U.$('#tab-input').hidden = t !== 'input'; U.$('#bar').hidden = t !== 'input';
+    if (t === 'input') sum();
+  }));
+
+  refreshMonths(); render();
+})();
+</script>
+</body>
+</html>
