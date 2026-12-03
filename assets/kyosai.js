@@ -177,7 +177,7 @@
       dateInput('birth', '生年月日', { req: 1 }) +
       '<div class="f"><span>年齢</span><output name="age" class="calc">―</output></div>' +
       textInput('tel', '連絡先電話番号', { type: 'tel', mode: 'tel', auto: 'tel', ph: '確認のご連絡用' }) +
-      '</div><h3>共済金振込口座（JA徳島市 等の普通口座）</h3><div class="grid">' +
+      '</div><h3>共済金振込口座（ＪＡ徳島県の普通口座）</h3><div class="grid">' +
       '<label class="f"><span>支店名 <em>必須</em></span><select name="branchCode" data-req="1">' + branchOpts + '</select></label>' +
       textInput('account', '口座番号', { req: 1, mode: 'numeric', ph: '数字7桁まで' }) +
       textInput('accountName', '口座名義', { ph: '組合員名と同じなら空欄可' }) +
